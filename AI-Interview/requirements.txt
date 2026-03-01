@@ -1,0 +1,7 @@
+fastapi>=0.95.0
+uvicorn[standard]>=0.22.0
+pydantic>=1.10.0
+python-dotenv>=1.0.0
+
+# Keep original project dependencies (additionally required by the project):
+# langchain-core, langchain-google-genai, streamlit, streamlit-ace, pydantic, faster-whisper, edge-tts

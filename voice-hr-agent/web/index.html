@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Voice HR Agent</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#111a33;
+      --card2:#0f1730;
+      --text:#e9ecff;
+      --muted:#aab1d6;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius:18px;
+      --accent:#7c5cff;
+      --accent2:#3dd6d0;
+      --danger:#ff5c7c;
+      --ok:#30d158;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 20% 10%, rgba(124,92,255,.22), transparent 60%),
+        radial-gradient(700px 420px at 80% 20%, rgba(61,214,208,.18), transparent 60%),
+        radial-gradient(700px 420px at 60% 90%, rgba(255,92,124,.12), transparent 60%),
+        var(--bg);
+      min-height:100vh;
+      padding:28px 18px;
+    }
+
+    .wrap{max-width:1000px;margin:0 auto}
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:16px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(61,214,208,.85));
+      box-shadow: 0 12px 28px rgba(124,92,255,.25);
+      display:grid;place-items:center;
+      font-size:22px;
+    }
+    .brand h1{
+      font-size:18px;margin:0;line-height:1.1;
+      letter-spacing:.2px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .brand p{
+      margin:2px 0 0;
+      font-size:12.5px;
+      color:var(--muted);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .pill{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border:1px solid var(--border);
+      background: rgba(17,26,51,.65);
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      backdrop-filter: blur(10px);
+      max-width: 420px;
+      width:100%;
+      justify-content:flex-end;
+    }
+
+    .field{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+      width:100%;
+    }
+    .field label{
+      font-size:12px;color:var(--muted);
+      white-space:nowrap;
+    }
+    .field input{
+      width:100%;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      outline:none;
+      transition: border-color .15s ease, transform .15s ease;
+      font-size:13.5px;
+    }
+    .field input:focus{
+      border-color: rgba(124,92,255,.6);
+      box-shadow: 0 0 0 4px rgba(124,92,255,.12);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:16px;
+      margin-top:14px;
+    }
+    @media (max-width: 900px){
+      .topbar{flex-direction:column;align-items:stretch}
+      .pill{max-width:none}
+      .grid{grid-template-columns:1fr}
+    }
+
+    .card{
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(17,26,51,.75), rgba(15,23,48,.75));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+    .card .header{
+      padding:14px 16px;
+      border-bottom:1px solid rgba(255,255,255,.07);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .card .header h2{
+      margin:0;font-size:14.5px;letter-spacing:.2px;
+    }
+    .sub{
+      margin:0;
+      font-size:12.5px;
+      color:var(--muted);
+    }
+    .content{padding:16px}
+
+    .controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    button{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:11px 14px;
+      border-radius: 14px;
+      cursor:pointer;
+      font-weight:600;
+      font-size:13.5px;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease, opacity .12s ease;
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      user-select:none;
+    }
+    button:hover{transform: translateY(-1px); background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18);}
+    button:active{transform: translateY(0px) scale(.99);}
+    button:disabled{opacity:.55;cursor:not-allowed;transform:none;}
+
+    .primary{
+      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(61,214,208,.70));
+      border-color: rgba(124,92,255,.45);
+      box-shadow: 0 14px 40px rgba(124,92,255,.18);
+    }
+    .primary:hover{background: linear-gradient(135deg, rgba(124,92,255,1), rgba(61,214,208,.78));}
+    .danger{
+      background: rgba(255,92,124,.12);
+      border-color: rgba(255,92,124,.35);
+    }
+    .danger:hover{background: rgba(255,92,124,.16);}
+
+    .status{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 12px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      background: rgba(255,255,255,.05);
+      min-height:44px;
+      flex:1;
+      min-width:220px;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:999px;background:rgba(170,177,214,.6);
+      box-shadow: 0 0 0 6px rgba(170,177,214,.10);
+    }
+    .dot.rec{background: var(--danger); box-shadow: 0 0 0 6px rgba(255,92,124,.12);}
+    .dot.ok{background: var(--ok); box-shadow: 0 0 0 6px rgba(48,209,88,.12);}
+    .status strong{font-size:13px}
+    .status span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+
+    audio{
+      width:100%;
+      border-radius: 14px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    .chat{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      max-height: 460px;
+      overflow:auto;
+      padding-right:6px;
+    }
+    .bubble{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      padding:12px 12px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 16px;
+      background: rgba(255,255,255,.05);
+    }
+    .bubble.me{
+      background: rgba(124,92,255,.12);
+      border-color: rgba(124,92,255,.25);
+    }
+    .bubble.bot{
+      background: rgba(61,214,208,.10);
+      border-color: rgba(61,214,208,.22);
+    }
+    .meta{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .meta .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-weight:700;
+      color:var(--text);
+    }
+    .meta .tag small{
+      font-weight:700;
+      color:rgba(255,255,255,.8);
+      opacity:.85;
+    }
+    .text{
+      font-size:14px;
+      line-height:1.45;
+      white-space:pre-wrap;
+      word-break:break-word;
+    }
+    .hint{
+      font-size:12.5px;
+      color:var(--muted);
+      line-height:1.45;
+      margin:0;
+    }
+    .row2{
+      display:flex; gap:10px; align-items:center; justify-content:flex-end; flex-wrap:wrap;
+      margin-top:12px;
+    }
+    .ghost{
+      background: transparent;
+      border:1px solid rgba(255,255,255,.12);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">🎙️</div>
+        <div style="min-width:0">
+          <h1>Voice HR Agent</h1>
+          <p>Gemini + Whisper STT + Edge TTS • Localhost demo</p>
+        </div>
+      </div>
+
+      <div class="pill">
+        <div class="field">
+          <label for="sessionId">Session</label>
+          <input id="sessionId" value="harish1" placeholder="e.g. harish1" />
+        </div>
+        <button class="ghost" id="saveSessionBtn" title="Save session id locally">Save</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="header">
+          <div>
+            <h2>Interview Controls</h2>
+            <p class="sub">Record your answer and let the agent respond with voice.</p>
+          </div>
+          <div class="status" id="statusBox">
+            <div class="dot" id="statusDot"></div>
+            <div>
+              <strong id="statusTitle">Ready</strong>
+              <span id="statusSub">Click “Start” and speak clearly.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="content">
+          <div class="controls">
+            <button class="primary" id="startBtn"><span>▶</span> Start Recording</button>
+            <button class="danger" id="stopBtn" disabled><span>⏹</span> Stop & Send</button>
+            <button class="ghost" id="clearBtn" title="Clear transcript"><span>🧹</span> Clear</button>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <p class="hint">
+            Tip: First click may require mic permission. If audio doesn’t auto-play, press the play button once.
+          </p>
+
+          <div style="height:12px"></div>
+
+          <audio id="player" controls></audio>
+
+          <div class="row2">
+            <button class="ghost" id="pingBtn" title="Check backend status">Check Backend</button>
+            <span class="hint" id="backendHint"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="header">
+          <div>
+            <h2>Transcript</h2>
+            <p class="sub">Your voice → text + HR reply</p>
+          </div>
+          <div class="hint" id="turnCount">0 turns</div>
+        </div>
+        <div class="content">
+          <div class="chat" id="chat"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ✅ Auto-detect backend: tries 8500 first (your current run), then 8000.
+    const CANDIDATE_PORTS = [8500, 8000];
+    const HOST = location.hostname || "127.0.0.1";
+    const PROTO = "http:"; // backend is http local
+    let API = `${PROTO}//${HOST}:${CANDIDATE_PORTS[0]}`;
+
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn  = document.getElementById("stopBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const player   = document.getElementById("player");
+    const sessionIdInput = document.getElementById("sessionId");
+    const chat = document.getElementById("chat");
+    const turnCount = document.getElementById("turnCount");
+
+    const statusDot = document.getElementById("statusDot");
+    const statusTitle = document.getElementById("statusTitle");
+    const statusSub = document.getElementById("statusSub");
+    const backendHint = document.getElementById("backendHint");
+    const pingBtn = document.getElementById("pingBtn");
+    const saveSessionBtn = document.getElementById("saveSessionBtn");
+
+    let mediaRecorder;
+    let chunks = [];
+    let turns = 0;
+
+    const saved = localStorage.getItem("voice_hr_session");
+    if (saved) sessionIdInput.value = saved;
+
+    saveSessionBtn.onclick = () => {
+      localStorage.setItem("voice_hr_session", sessionIdInput.value.trim() || "default");
+      backendHint.textContent = "Saved ✅";
+      setTimeout(() => backendHint.textContent = "", 1200);
+    };
+
+    function setStatus(mode, title, sub) {
+      statusTitle.textContent = title;
+      statusSub.textContent = sub;
+
+      statusDot.classList.remove("rec", "ok");
+      if (mode === "rec") statusDot.classList.add("rec");
+      if (mode === "ok") statusDot.classList.add("ok");
+    }
+
+    function timeNow() {
+      const d = new Date();
+      return d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    }
+
+    function addBubble(who, text) {
+      const bubble = document.createElement("div");
+      bubble.className = "bubble " + (who === "me" ? "me" : "bot");
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      const tag = document.createElement("div");
+      tag.className = "tag";
+      tag.innerHTML = who === "me"
+        ? `👤 <small>You</small>`
+        : `🤖 <small>HR</small>`;
+
+      const t = document.createElement("div");
+      t.textContent = timeNow();
+
+      meta.appendChild(tag);
+      meta.appendChild(t);
+
+      const body = document.createElement("div");
+      body.className = "text";
+      body.textContent = text;
+
+      bubble.appendChild(meta);
+      bubble.appendChild(body);
+
+      chat.appendChild(bubble);
+      chat.scrollTop = chat.scrollHeight;
+
+      turns += 1;
+      turnCount.textContent = `${turns} turn${turns === 1 ? "" : "s"}`;
+    }
+
+    function clearChat() {
+      chat.innerHTML = "";
+      turns = 0;
+      turnCount.textContent = "0 turns";
+      backendHint.textContent = "";
+      setStatus("", "Ready", "Click “Start” and speak clearly.");
+    }
+
+    clearBtn.onclick = clearChat;
+
+    async function detectBackend() {
+      backendHint.textContent = "Checking...";
+      for (const port of CANDIDATE_PORTS) {
+        const candidate = `${PROTO}//${HOST}:${port}`;
+        try {
+          const r = await fetch(`${candidate}/`, { cache: "no-store" });
+          const j = await r.json();
+          if (j && j.status === "ok") {
+            API = candidate;
+            backendHint.textContent = `Backend OK ✅ (${port})`;
+            setStatus("ok", "Ready", `Connected to ${candidate}`);
+            setTimeout(() => backendHint.textContent = "", 1600);
+            return true;
+          }
+        } catch (_) {}
+      }
+      backendHint.textContent = "Backend not reachable ❌";
+      setStatus("", "Backend offline", "Start backend on port 8500 or 8000.");
+      return false;
+    }
+
+    pingBtn.onclick = detectBackend;
+
+    startBtn.onclick = async () => {
+      const ok = await detectBackend();
+      if (!ok) return;
+
+      try {
+        chunks = [];
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          await sendAudio(blob);
+          stream.getTracks().forEach(t => t.stop());
+        };
+
+        mediaRecorder.start();
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        setStatus("rec", "Recording…", "Speak now, then click Stop & Send.");
+      } catch (err) {
+        setStatus("", "Mic blocked", "Allow microphone permission and try again.");
+        alert("Microphone permission denied or not available.");
+      }
+    };
+
+    stopBtn.onclick = () => {
+      if (!mediaRecorder) return;
+      mediaRecorder.stop();
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      setStatus("", "Sending…", "Uploading audio to the server.");
+    };
+
+    async function sendAudio(blob) {
+      const sessionId = sessionIdInput.value.trim() || "default";
+
+      const form = new FormData();
+      form.append("session_id", sessionId);
+      form.append("audio", blob, "voice.webm");
+
+      try {
+        const res = await fetch(`${API}/hr/voice`, { method: "POST", body: form });
+
+        if (!res.ok) {
+          setStatus("", "Server error", "Check backend logs and try again.");
+          addBubble("bot", `❌ Server error: ${res.status}`);
+          return;
+        }
+
+        const data = await res.json();
+
+        addBubble("me", data.user_text || "(no transcript)");
+        addBubble("bot", data.reply_text || "(no reply)");
+
+        player.src = `${API}/audio/${data.audio_id}`;
+        player.play().catch(() => {});
+        setStatus("ok", "Ready", "Recorded and responded. You can answer the next question.");
+      } catch (e) {
+        setStatus("", "Backend offline", "Start backend on port 8500 or 8000.");
+        addBubble("bot", "❌ Could not reach backend. Is FastAPI running?");
+      }
+    }
+
+    // initial status + auto check once
+    setStatus("", "Ready", "Click “Start” and speak clearly.");
+    detectBackend();
+  </script>
+</body>
+</html>

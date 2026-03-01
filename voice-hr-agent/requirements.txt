@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-dotenv
+langchain
+langchain-core
+langchain-google-genai
+faster-whisper
+edge-tts
+python-multipart

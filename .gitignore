@@ -1,0 +1,26 @@
+# ---- secrets ----
+.env
+**/.env
+
+# ---- python venvs ----
+venv/
+.venv/
+**/venv/
+**/.venv/
+
+# ---- caches ----
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# ---- OS/editor ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ---- logs/audio/temp (optional) ----
+*.log
+*.mp3
+*.wav
+*.webm
